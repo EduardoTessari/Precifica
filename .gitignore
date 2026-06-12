@@ -1,0 +1,28 @@
+# ==========================================
+# .gitignore para ASP.NET Core + SQLite
+# ==========================================
+
+# 1. Pastas de Compilação (O Lixo do C#)
+bin/
+obj/
+
+# 2. Configurações Pessoais da IDE (Visual Studio / VS Code)
+.vs/
+.vscode/
+*.user
+*.suo
+
+# 3. Banco de Dados SQLite local
+# Ignoramos o banco para não subir seus dados de teste pro GitHub
+*.db
+*.db-shm
+*.db-wal
+
+# 4. Arquivos de Sistema Operacional (Windows/Mac)
+Thumbs.db
+.DS_Store
+
+# 5. Configurações sensíveis e Segredos locais
+appsettings.Development.json
+secrets.json
+.env

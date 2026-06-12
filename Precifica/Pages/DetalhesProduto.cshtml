@@ -1,0 +1,87 @@
+﻿@page "/detalhes"
+@model Precifica.Pages.DetalhesProdutoModel
+@{
+    ViewData["Title"] = "Detalhes do Produto";
+}
+
+<div class="container mt-4">
+    <h2>Detalhes do Produto</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-6">
+            <form method="post">
+                
+                <input type="hidden" asp-for="ProdutoView.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label">Nome do Produto</label>
+                    <input asp-for="ProdutoView.Nome" class="form-control campo-editavel" readonly />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Quantidade</label>
+                        <input asp-for="ProdutoView.Quantidade" type="number" step="0.01" class="form-control campo-editavel" readonly />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Medida</label>
+                        <select asp-for="ProdutoView.Medida" asp-items="Model.Medidas" class="form-select campo-editavel" disabled>
+                            <option value="">Selecione...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Tipo</label>
+                        <select asp-for="ProdutoView.Tipo" asp-items="Model.Tipos" class="form-select campo-editavel" disabled>
+                            <option value="">Selecione...</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Preço (R$)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">R$</span>
+                            <input asp-for="ProdutoView.Preco" type="number" step="0.01" class="form-control campo-editavel" readonly />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="button" id="btnEditar" class="btn btn-warning" onclick="habilitarEdicao()">Editar</button>
+                    
+                    <button type="submit" id="btnSalvar" class="btn btn-success d-none">Salvar Alterações</button>
+                    
+                    <button type="submit" id="btnExcluir" class="btn btn-danger d-none" 
+                            asp-page-handler="Excluir" 
+                            onclick="return confirm('Tem certeza que deseja apagar este produto? Essa ação não pode ser desfeita.');">
+                        Excluir Produto
+                    </button>
+                    
+                    <a href="/produtos" class="btn btn-secondary">Voltar</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function habilitarEdicao() {
+        let campos = document.querySelectorAll('.campo-editavel');
+        
+        campos.forEach(campo => {
+            campo.removeAttribute('readonly');
+            campo.removeAttribute('disabled');
+        });
+
+        document.getElementById('btnEditar').classList.add('d-none');
+        document.getElementById('btnSalvar').classList.remove('d-none');
+        
+        // NOVO: Faz o botão de excluir aparecer (removendo a classe que esconde)
+        document.getElementById('btnExcluir').classList.remove('d-none');
+    }
+</script>
