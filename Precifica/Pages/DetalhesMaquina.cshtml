@@ -1,0 +1,77 @@
+﻿@page "/detalhes-maquina"
+@model Precifica.Pages.DetalhesMaquinaModel
+@{
+    ViewData["Title"] = "Detalhes da Máquina";
+}
+
+<div class="container mt-4">
+    <h2>Detalhes da Máquina</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-6">
+            <form method="post">
+                
+                <input type="hidden" asp-for="Maquina.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label">Nome da Máquina</label>
+                    <input asp-for="Maquina.Nome" class="form-control campo-editavel" readonly />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Preço (R$)</label>
+                        <input asp-for="Maquina.PrecoCompra" type="number" step="0.01" class="form-control campo-editavel" readonly />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Consumo (Watts)</label>
+                        <input asp-for="Maquina.ConsumoWatts" type="number" class="form-control campo-editavel" readonly />
+                    </div>
+                </div>
+
+                <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Vida Útil Estimada (Horas)</label>
+                    <input asp-for="Maquina.HorasVidaUtil" type="number" class="form-control campo-editavel" readonly />
+                </div>
+
+                <div class="col-md-6 mb-3">
+                        <label class="form-label">Custo da manutenção estimada por Horas</label>
+                        <input asp-for="Maquina.ManutencaoHora" type="number" step="0.01" class="form-control campo-editavel" readonly />
+                    </div>
+                    </div>
+
+                <div class="mt-4">
+                    <button type="button" id="btnEditar" class="btn btn-warning" onclick="habilitarEdicao()">Editar</button>
+                    
+                    <button type="submit" id="btnSalvar" class="btn btn-success d-none">Salvar Alterações</button>
+                    
+                    <button type="submit" id="btnExcluir" class="btn btn-danger d-none" 
+                            asp-page-handler="Excluir" 
+                            onclick="return confirm('Tem certeza que deseja apagar esta máquina? Essa ação não pode ser desfeita.');">
+                        Excluir Máquina
+                    </button>
+                    
+                    <a href="/maquinas" class="btn btn-secondary">Voltar</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function habilitarEdicao() {
+        let campos = document.querySelectorAll('.campo-editavel');
+        
+        campos.forEach(campo => {
+            campo.removeAttribute('readonly');
+        });
+
+        document.getElementById('btnEditar').classList.add('d-none');
+        document.getElementById('btnSalvar').classList.remove('d-none');
+        document.getElementById('btnExcluir').classList.remove('d-none');
+    }
+</script>

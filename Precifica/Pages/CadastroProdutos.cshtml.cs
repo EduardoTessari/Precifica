@@ -53,7 +53,11 @@ namespace Precifica.Pages
                 Quantidade = Input.Quantidade,
                 Medida = Input.Medida,
                 Tipo = Input.Tipo,
-                Preco = Input.Preco
+                Preco = Input.Preco,
+                // O "If" aninhado(Ternário dentro de Ternário)
+    ValorUnidade = Input.Quantidade > 0
+        ? (Input.Medida == "Quilo" ? Input.Preco / (Input.Quantidade * 1000) : Input.Preco / Input.Quantidade)
+        : 0
             };
 
             // 5. Adicionamos e salvamos no SQLite!

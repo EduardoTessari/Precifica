@@ -1,0 +1,76 @@
+﻿@page "/orcamento"
+@model Precifica.Pages.SimularOrcamentoModel
+@{ 
+	ViewData["Title"] = "Simular Orçamento";
+}
+
+<div class="container mt-4">
+
+    <h2>Simular Orçamento</h2>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-md-6">
+            <form method="post">
+                <div class="mb-3">
+                    <label class="form-label">Nome do Produto</label>
+                    <input type="text" class="form-control" placeholder="Digite o Nome do seu produto" />
+                </div>
+
+    <div class="row">
+        <div class="col-md-4">
+                <div class="mb-3">
+                    <label class="form-label">Filamento Utilizado:</label>
+                    <select class="form-select"> </select>
+                </div>
+        </div>
+        <div class="col-md-4">
+                <div class="mb-3">
+                    <label class="form-label">Quantidade de filamento:</label>
+                    <input type="text" class="form-control" type="number" placeholder="150" />
+                </div>
+        </div>
+        <div class="col-md-4">
+                <div class="mb-3">
+                    <label class="form-label">Custo total do filamento:</label>
+                   <input type="text" class="form-control" readonly />
+                </div>
+        </div>
+    </div>
+    
+    <label class="form-label fw-bold mt-3">Tempo de Impressão</label>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label class="form-label text-muted">Horas:</label>
+                <div class="input-group">
+                    <input type="number" class="form-control" placeholder="0" min="0" />
+                    <span class="input-group-text">h</span>
+                </div>
+            </div>
+        </div>
+    
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label class="form-label text-muted">Minutos:</label>
+                <div class="input-group">
+                    <input type="number" class="form-control" placeholder="0" min="0" max="59" />
+                    <span class="input-group-text">m</span>
+                </div>
+            </div>
+        </div>
+    
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label class="form-label">Custo total das horas:</label>
+                <input type="text" class="form-control" readonly />
+            </div>
+        </div>
+    </div>
+        
+        
+            </form>
+        </div>
+    </div>

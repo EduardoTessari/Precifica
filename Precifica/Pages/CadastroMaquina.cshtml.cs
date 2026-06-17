@@ -32,19 +32,19 @@ namespace Precifica.Pages
                 return Page();
             }
 
-            /*/ 4. Transformamos o input da tela na classe oficial do banco
+            // 4. Transformamos o input da tela na classe oficial do banco
             var novoItem = new Maquina
             {
                 Nome = Input.Nome,
                 PrecoCompra = Input.PrecoCompra,
                 ConsumoWatts = Input.ConsumoWatts,
                 HorasVidaUtil = Input.HorasVidaUtil,
-                //TaxaManutencaoMensal = Input.Preco
+                ManutencaoHora = Input.ManutencaoHora,
             };
 
             // 5. Adicionamos e salvamos no SQLite!
-           // _context.Produtos.Add(novoItem);
-           // _context.SaveChanges();*/
+            _context.Maquinas.Add(novoItem);
+            _context.SaveChanges();
 
            return RedirectToPage("./Index");
         }
@@ -63,5 +63,8 @@ namespace Precifica.Pages
 
         [Required(ErrorMessage = "Informa a vida util da maquina")]
         public int HorasVidaUtil { get; set; }
+
+        [Required(ErrorMessage = "Informe o custo de manutenção por hora da maquina")]
+        public decimal ManutencaoHora { get; set; }
     }
 }

@@ -16,6 +16,51 @@ namespace Precifica.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "8.0.6");
 
+            modelBuilder.Entity("Precifica.Data.Configuracao", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("CustoKwh")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FormulaDinamica")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Configuracoes");
+                });
+
+            modelBuilder.Entity("Precifica.Data.Maquina", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("ConsumoWatts")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("HorasVidaUtil")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("ManutencaoHora")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("PrecoCompra")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Maquinas");
+                });
+
             modelBuilder.Entity("Precifica.Data.Produto", b =>
                 {
                     b.Property<int>("Id")
@@ -38,6 +83,9 @@ namespace Precifica.Migrations
 
                     b.Property<string>("Tipo")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("ValorUnidade")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");

@@ -53,6 +53,16 @@
                         </div>
                         <span asp-validation-for="Input.Preco" class="text-danger"></span>
                     </div>
+
+                    <div class="col-md-6 mb-3">
+    <label class="form-label">Valor por Unidade (R$)</label>
+    <div class="input-group">
+        <span class="input-group-text">R$</span>
+        <!-- Tiramos o asp-for e colocamos um ID puro para o HTML -->
+        <input id="campoValorUnidade" type="text" class="form-control" placeholder="Calculado automaticamente..." readonly />
+    </div>
+</div>
+                        
                 </div>
 
                 <div class="mt-4">
@@ -64,3 +74,41 @@
         </div>
     </div>
 </div>
+
+        @section Scripts {
+    <script>
+        // Pega os campos da tela
+        const inputQuantidade = document.getElementById('Input_Quantidade');
+        const inputMedida = document.getElementById('Input_Medida');
+        const inputPreco = document.getElementById('Input_Preco');
+        const displayValorUnidade = document.getElementById('campoValorUnidade');
+
+        // Função que faz a conta ao vivo
+        function calcularAoVivo() {
+            const quantidade = parseFloat(inputQuantidade.value) || 0;
+            const preco = parseFloat(inputPreco.value) || 0;
+            const medida = inputMedida.value;
+
+            if (quantidade > 0 && preco > 0) {
+                let valorUnitario = 0;
+                
+                // A mesma regra que colocamos no C#
+                if (medida === 'Quilo') {
+                    valorUnitario = preco / (quantidade * 1000);
+                } else {
+                    valorUnitario = preco / quantidade;
+                }
+
+                // Mostra na tela formatado com 4 casas decimais para ter precisão nos centavos
+                displayValorUnidade.value = valorUnitario.toFixed(4);
+            } else {
+                displayValorUnidade.value = '';
+            }
+        }
+
+        // Fica "escutando" as digitações do usuário para recalcular na hora
+        inputQuantidade.addEventListener('input', calcularAoVivo);
+        inputMedida.addEventListener('change', calcularAoVivo);
+        inputPreco.addEventListener('input', calcularAoVivo);
+    </script>
+}

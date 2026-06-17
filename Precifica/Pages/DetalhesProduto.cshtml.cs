@@ -52,6 +52,12 @@ namespace Precifica.Pages
                 return Page();
             }
 
+            // RECALCULA O VALOR UNITÁRIO ANTES DE SALVAR!
+            // Assim o C# garante que a matemática no banco fique perfeita após a edição.
+            ProdutoView.ValorUnidade = ProdutoView.Quantidade > 0
+                ? (ProdutoView.Medida == "Quilo" ? ProdutoView.Preco / (ProdutoView.Quantidade * 1000) : ProdutoView.Preco / ProdutoView.Quantidade)
+                : 0;
+
             _context.Produtos.Update(ProdutoView);
             _context.SaveChanges();
 

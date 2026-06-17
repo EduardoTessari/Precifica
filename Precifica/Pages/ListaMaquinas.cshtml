@@ -1,0 +1,51 @@
+﻿@page "/maquinas"
+@model Precifica.Pages.ListaMaquinasModel
+@{
+    ViewData["Title"] = "Lista de Máquinas";
+}
+
+<div class="container mt-4">
+    <h2>Minhas Máquinas</h2>
+    <hr />
+
+    <div class="mb-3">
+        <a href="/cadastro-maquinas" class="btn btn-success">Cadastrar Nova</a>
+        <a href="/" class="btn btn-secondary">Voltar ao Início</a>
+    </div>
+
+    <form method="post" asp-page-handler="DeletarEmMassa">
+        
+        <button type="submit" class="btn btn-danger mb-3" 
+                onclick="return confirm('Tem certeza que deseja apagar as máquinas selecionadas?');">
+            Apagar Selecionadas
+        </button>
+
+        <table class="table table-striped table-hover mt-3">
+            <thead class="table-dark">
+                <tr>
+                    <th>Selecionar</th>
+                    <th>Nome</th>
+                    <th>Preço Pago</th>
+                    <th>Consumo (Watts)</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Maquinas)
+                {
+                    <tr>
+                        <td>
+                            <input type="checkbox" name="idsSelecionados" value="@m.Id" />
+                        </td>
+                        <td>@m.Nome</td>
+                        <td>R$ @m.PrecoCompra</td>
+                        <td>@m.ConsumoWatts W</td>
+                        <td>
+                            <a href="/detalhes-maquina?id=@m.Id" class="btn btn-sm btn-primary">Ver Detalhes</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </form>
+</div>

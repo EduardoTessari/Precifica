@@ -1,0 +1,51 @@
+﻿@page "/formula-calculo"
+@model Precifica.Pages.FormulaCalculoModel
+@{
+    ViewData["Title"] = "Configurações da Formula de calculo";
+}
+
+<div class="container mt-4">
+    <h2>Construtor de Fórmula de Preço</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    Variáveis Disponíveis (Clique para adicionar)
+                </div>
+                <div class="card-body">
+                    <button type="button" class="btn btn-outline-primary btn-sm m-1" onclick="adicionarTag('[Filamento]')">[Filamento]</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm m-1" onclick="adicionarTag('[TempoImpressao]')">[TempoImpressao]</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm m-1" onclick="adicionarTag('[Energia]')">[Energia]</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm m-1" onclick="adicionarTag('[DesgasteMaquina]')">[DesgasteMaquina]</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm m-1" onclick="adicionarTag('[MaoDeObra]')">[MaoDeObra]</button>
+                </div>
+            </div>
+
+            <form method="post" class="mt-4">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Sua Fórmula Dinâmica</label>
+                    <div class="form-text mb-2">Use os botões acima e digite os operadores matemáticos (+, -, *, /, (, )).</div>
+                    
+                    <textarea id="caixaFormula" name="Formula" class="form-control" rows="4"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success">Salvar Fórmula</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Função que pega o texto do botão e joga na caixa
+    function adicionarTag(tag) {
+        let caixa = document.getElementById('caixaFormula');
+        
+        // O += faz exatamente o seu "caixa.value = caixa.value + tag"
+        caixa.value += tag; 
+        
+        // Coloca o foco de volta na caixa para o usuário continuar digitando
+        caixa.focus();
+    }
+</script>
