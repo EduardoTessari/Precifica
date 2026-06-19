@@ -1,0 +1,57 @@
+﻿@page "/lista-orcamentos"
+@model Precifica.Pages.ListaOrcamentosModel
+@{
+    ViewData["Title"] = "Meus Orçamentos";
+}
+
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Histórico de Orçamentos</h2>
+        <a href="/orcamento" class="btn btn-primary fw-bold">+ Novo Orçamento</a>
+    </div>
+
+    <div class="card shadow-sm border-secondary">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped text-center align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="text-start ps-4">Nome do Produto</th>
+                            <th>Data</th>
+                            <th>Material</th>
+                            <th>Produção</th>
+                            <th>Acessórios</th>
+                            <th>Mão de Obra</th>
+                            <th class="text-success bg-dark">Custo Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Orcamentos != null && Model.Orcamentos.Any())
+                        {
+                            foreach (var orc in Model.Orcamentos)
+                            {
+                                <tr>
+                                    <td class="text-start ps-4 fw-bold">@orc.NomeProduto</td>
+                                    <td>@orc.DataCriacao.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="text-muted">R$ @orc.CustoMaterial.ToString("F2")</td>
+                                    <td class="text-muted">R$ @orc.CustoProducaoTempo.ToString("F2")</td>
+                                    <td class="text-muted">R$ @orc.CustoAcessorios.ToString("F2")</td>
+                                    <td class="text-muted">R$ @orc.CustoMaoDeObra.ToString("F2")</td>
+                                    <td class="fw-bold text-success fs-6">R$ @orc.CustoTotalBase.ToString("F2")</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="py-5 text-muted">
+                                    Nenhum orçamento salvo ainda. Vá em "Novo Orçamento" para começar!
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
