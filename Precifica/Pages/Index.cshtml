@@ -1,26 +1,53 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Página Inicial";
+    ViewData["Title"] = "Dashboard Precifica";
 }
 
-<div class="text-center mt-5">
-    <h1 class="display-4">Bem-vindo ao Precifica!</h1>
-    <p>Seu mini ERP para gestão e precificação.</p>
-
-    <div class="mt-5">
-        <a href="/cadastro" class="btn btn-success btn-lg">
-            Cadastrar Novo Produto
-        </a>
-
-        <a href="/produtos" class="btn btn-primary btn-lg">Ver Produtos</a>
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold text-primary">Precifica <small class="text-muted fs-5">ERP</small></h1>
+        <p class="lead">Gestão e precificação para impressões 3D</p>
     </div>
 
-    <div class="mt-5">
-        <a href="/maquinas" class="btn btn-success btn-lg">
-            Cadastrar Nova Maquina
-        </a>
+    <div class="row g-4 justify-content-center">
+        
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 bg-light">
+                <div class="card-body">
+                    <h5 class="card-title text-secondary mb-3"><i class="bi bi-gear-wide-connected"></i> Cadastros</h5>
+                    <div class="d-grid gap-2">
+                        <a href="/produtos" class="btn btn-outline-secondary"><i class="bi bi-box-seam"></i> Produtos</a>
+                        <a href="/maquinas" class="btn btn-outline-secondary"><i class="bi bi-printer"></i> Máquinas</a>
+                        <a href="/configuracoes" class="btn btn-outline-secondary"><i class="bi bi-sliders"></i> Configurações</a>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-        <a href="/maquinas" class="btn btn-primary btn-lg">Ver Maquinas</a>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 bg-light">
+                <div class="card-body">
+                    <h5 class="card-title text-primary mb-3"><i class="bi bi-calculator"></i> Produção</h5>
+                    <div class="d-grid gap-2">
+                        <a href="/orcamento" class="btn btn-primary fw-bold"><i class="bi bi-plus-circle"></i> Nova Cotação</a>
+                        <a href="/lista-orcamentos" class="btn btn-outline-primary"><i class="bi bi-list-check"></i> Histórico de Cotações</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 bg-light">
+                <div class="card-body">
+                    <h5 class="card-title text-success mb-3"><i class="bi bi-cart4"></i> Vendas</h5>
+                    <div class="d-grid gap-2">
+                        <a href="/Vendas" class="btn btn-success fw-bold"><i class="bi bi-cash-coin"></i> Registrar Venda</a>
+                        <a href="/estatisticas" class="btn btn-outline-success"><i class="bi bi-graph-up-arrow"></i> Estatísticas</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 </div>

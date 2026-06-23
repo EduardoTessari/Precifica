@@ -1,0 +1,88 @@
+﻿@page
+@model Precifica.Pages.DetalhesVendaModel
+@{
+    ViewData["Title"] = "Detalhes do Pedido";
+}
+
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>🧾 Detalhes do Pedido #@Model.VendaRealizada.Id.ToString("D4")</h2>
+        <button onclick="history.back()" class="btn btn-secondary fw-bold">⬅ Voltar</button>
+    </div>
+
+    <div class="card border-primary shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Informações Gerais</h5>
+        </div>
+        <div class="card-body bg-light">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="text-muted small text-uppercase fw-bold">Cliente</label>
+                    <div class="fs-5 fw-bold text-dark">@Model.VendaRealizada.NomeCliente</div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="text-muted small text-uppercase fw-bold">Data da Compra</label>
+                    <div class="fs-5 text-dark">@Model.VendaRealizada.DataVenda.ToString("dd/MM/yyyy 'às' HH:mm")</div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="text-muted small text-uppercase fw-bold">Canal de Venda</label>
+                    <div class="fs-5"><span class="badge bg-secondary">@Model.VendaRealizada.CanalVenda.Nome</span></div>
+                </div>
+            </div>
+            <hr />
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <label class="text-muted small text-uppercase fw-bold">Custo de Produção Base</label>
+                    <div class="fs-5 text-danger">R$ @Model.VendaRealizada.ValorTotalCusto.ToString("F2")</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="text-muted small text-uppercase fw-bold">Preço Sugerido (C/ Taxas)</label>
+                    <div class="fs-5 text-muted">R$ @Model.VendaRealizada.ValorTotalSugerido.ToString("F2")</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="text-muted small text-uppercase fw-bold">Valor Final Pago</label>
+                    <div class="fs-3 fw-bold text-success">R$ @Model.VendaRealizada.ValorTotalReal.ToString("F2")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">Produtos Adquiridos (Fotografia dos Custos)</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-center mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-start ps-4">Produto</th>
+                            <th>Quantidade</th>
+                            <th>Custo Material (un)</th>
+                            <th>Custo Energia (un)</th>
+                            <th>Mão de Obra (un)</th>
+                            <th class="fw-bold bg-light">Custo Total da Linha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.VendaRealizada.Itens)
+                        {
+                            // Calcula o custo total daquela linha multiplicando pela quantidade
+                            decimal custoUnitario = item.CustoMaterialUnidade + item.CustoEnergiaUnidade + item.CustoMaoDeObraUnidade;
+                            decimal custoTotalLinha = custoUnitario * item.Quantidade;
+
+                            <tr>
+                                <td class="text-start ps-4 fw-bold text-primary">@item.OrcamentoSalvo.NomeProduto</td>
+                                <td class="fw-bold fs-5">@item.Quantidade x</td>
+                                <td class="text-muted">R$ @item.CustoMaterialUnidade.ToString("F2") <br><small>(@item.GramasUnidade.ToString("F1")g)</small></td>
+                                <td class="text-muted">R$ @item.CustoEnergiaUnidade.ToString("F2")</td>
+                                <td class="text-muted">R$ @item.CustoMaoDeObraUnidade.ToString("F2")</td>
+                                <td class="fw-bold bg-light">R$ @custoTotalLinha.ToString("F2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

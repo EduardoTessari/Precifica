@@ -99,16 +99,29 @@ namespace Precifica.Pages
             // 5. Soma Final usando o valor que o próprio C# calculou
             CustoTotalGeral = CustoTotalFilamento + CustoTotalTempo + CustoTotalEnergia + CustoTotalAcessorios + CustoTotalMaoObra;
 
-            // SALVAR NO BANCO DE DADOS
+            // === NOVO: SALVAR NO BANCO DE DADOS COM TODOS OS INGREDIENTES ===
             var novoOrcamento = new OrcamentoSalvo
             {
                 NomeProduto = string.IsNullOrWhiteSpace(NomeProduto) ? "Orçamento sem nome" : NomeProduto,
                 DataCriacao = DateTime.Now,
+
+                // Variáveis de entrada que acabamos de criar no banco
+                FilamentoId = FilamentoId,
+                QuantidadeGramas = QuantidadeGramas,
+                MaquinaId = MaquinaId,
+                HorasImpressao = HorasImpressao,
+                MinutosImpressao = MinutosImpressao,
+
+                // Totais
                 CustoMaterial = CustoTotalFilamento,
                 CustoProducaoTempo = CustoTotalTempo + CustoTotalEnergia,
                 CustoAcessorios = CustoTotalAcessorios,
-                CustoMaoDeObra = CustoTotalMaoObra, // Agora o C# salva o valor blindado
-                CustoTotalBase = CustoTotalGeral
+                CustoMaoDeObra = CustoTotalMaoObra,
+                CustoTotalBase = CustoTotalGeral,
+
+                // Listas Filhas (Acessórios e Mão de Obra)
+                Acessorios = AcessoriosSelecionados?.Select(a => new OrcamentoAcessorio { ProdutoId = a.ProdutoId, Quantidade = a.Quantidade }).ToList() ?? new List<OrcamentoAcessorio>(),
+                MaoDeObras = MaoDeObraSelecionadas?.Select(m => new OrcamentoMaoDeObra { CategoriaMaoDeObraId = m.CategoriaId }).ToList() ?? new List<OrcamentoMaoDeObra>()
             };
 
             _context.OrcamentosSalvos.Add(novoOrcamento);

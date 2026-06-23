@@ -18,6 +18,12 @@ namespace Precifica.Data
         public DbSet<CategoriaMaoDeObra> CategoriasMaoDeObra { get; set; }
 
         public DbSet<OrcamentoSalvo> OrcamentosSalvos { get; set; }
+
+        public DbSet<OrcamentoAcessorio> OrcamentoAcessorios { get; set; }
+        public DbSet<OrcamentoMaoDeObra> OrcamentoMaoDeObras { get; set; }
+
+        public DbSet<Venda> Vendas { get; set; }
+        public DbSet<ItemVenda> ItensVenda { get; set; }
     }
 
     // A classe do Produto que vai virar coluna no banco
@@ -70,17 +76,85 @@ namespace Precifica.Data
         public decimal TaxaPercentual { get; set; }
     }
 
+    // Atualizamos a classe principal para guardar os "ingredientes"
     public class OrcamentoSalvo
     {
         public int Id { get; set; }
         public string NomeProduto { get; set; }
         public DateTime DataCriacao { get; set; }
 
-        // Fotografia dos custos no momento que salvou
+        // --- NOVOS CAMPOS PARA PERMITIR A EDIÇÃO ---
+        public int FilamentoId { get; set; }
+        public decimal QuantidadeGramas { get; set; }
+        public int MaquinaId { get; set; }
+        public int HorasImpressao { get; set; }
+        public int MinutosImpressao { get; set; }
+
+        // --- TOTAIS (Mantemos para a tela de lista carregar rápido) ---
         public decimal CustoMaterial { get; set; }
-        public decimal CustoProducaoTempo { get; set; } // Tempo de Máquina + Energia
+        public decimal CustoProducaoTempo { get; set; }
         public decimal CustoAcessorios { get; set; }
         public decimal CustoMaoDeObra { get; set; }
         public decimal CustoTotalBase { get; set; }
+
+        // --- LISTAS DE ITENS DO ORÇAMENTO ---
+        public List<OrcamentoAcessorio> Acessorios { get; set; } = new List<OrcamentoAcessorio>();
+        public List<OrcamentoMaoDeObra> MaoDeObras { get; set; } = new List<OrcamentoMaoDeObra>();
+
+       
+    }
+
+    // NOVA TABELA: Guarda os acessórios escolhidos naquele orçamento
+    public class OrcamentoAcessorio
+    {
+        public int Id { get; set; }
+        public int OrcamentoSalvoId { get; set; }
+        public int ProdutoId { get; set; }
+        public decimal Quantidade { get; set; }
+    }
+
+    // NOVA TABELA: Guarda a mão de obra escolhida naquele orçamento
+    public class OrcamentoMaoDeObra
+    {
+        public int Id { get; set; }
+        public int OrcamentoSalvoId { get; set; }
+        public int CategoriaMaoDeObraId { get; set; }
+    }
+
+    // Tabela 1: O Cabeçalho do Pedido (Dados Gerais)
+    public class Venda
+    {
+        public int Id { get; set; }
+        public string NomeCliente { get; set; }
+        public DateTime DataVenda { get; set; }
+
+        public int CanalVendaId { get; set; }
+        public CanalVenda CanalVenda { get; set; }
+
+        public decimal ValorTotalCusto { get; set; } // Soma do custo de tudo que foi feito
+        public decimal ValorTotalSugerido { get; set; } // Custo + Margem + Taxas
+        public decimal ValorTotalReal { get; set; } // O que o cliente realmente pagou no final
+
+        // Relacionamento com os itens do carrinho
+        public List<ItemVenda> Itens { get; set; } = new List<ItemVenda>();
+    }
+
+    // Tabela 2: O Carrinho (Os produtos específicos vendidos)
+    public class ItemVenda
+    {
+        public int Id { get; set; }
+        public int VendaId { get; set; }
+        public Venda Venda { get; set; }
+
+        public int OrcamentoSalvoId { get; set; }
+        public OrcamentoSalvo OrcamentoSalvo { get; set; }
+
+        public int Quantidade { get; set; }
+
+        // --- A FOTOGRAFIA DO MOMENTO DA VENDA ---
+        public decimal GramasUnidade { get; set; }
+        public decimal CustoMaterialUnidade { get; set; }
+        public decimal CustoEnergiaUnidade { get; set; }
+        public decimal CustoMaoDeObraUnidade { get; set; }
     }
 }

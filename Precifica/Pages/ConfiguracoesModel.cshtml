@@ -1,189 +1,264 @@
 ﻿@page "/configuracoes"
 @model Precifica.Pages.ConfiguracoesModel
-@{
+
+@{ 
     ViewData["Title"] = "Configurações Globais";
 }
 
-<div class="container mt-4">
-    <h2>Configurações do Sistema</h2>
-    <hr />
+<div class="container mt-4 mb-5">
+    <h2 class="text-center mb-4">Configurações do Sistema</h2>
 
-    <form method="post">
-        <input type="hidden" asp-for="Configuracao.Id" />
-        
-        <div class="row">
-            <div class="col-md-4 mb-4">
-                <div class="card h-100 shadow-sm border-secondary">
-                    <div class="card-header bg-dark text-white">⚡ Custo de Energia</div>
-                    <div class="card-body">
-                        <label class="form-label fw-bold">Valor (R$ por kWh)</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light">R$</span>
-                            <input asp-for="Configuracao.CustoKwh" type="number" step="0.01" class="form-control" required />
-                        </div>
-                    </div>
-                </div>
+    <div class="row">
+        <!-- Coluna Esquerda: Geral e Mão de Obra -->
+        <div class="col-md-6">
+            
+            <!-- Configurações Gerais -->
+            <div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Configurações Gerais</h5>
+    </div>
+    <div class="card-body">
+        <form method="post" asp-page-handler="SalvarGeral">
+            <div class="mb-3">
+                <label class="form-label text-muted">Tarifa de Energia (R$/kWh)</label>
+                <input asp-for="Configuracao.CustoKwh" type="number" class="form-control" step="0.00001" required />
+                <small class="text-muted">Consulte a conta de luz (ex: 0.95).</small>
             </div>
-
-            <div class="col-md-4 mb-4">
-                <div class="card h-100 shadow-sm border-secondary">
-                    <div class="card-header bg-dark text-white">🛡️ Margem de Segurança</div>
-                    <div class="card-body">
-                        <label class="form-label fw-bold">Margem (%)</label>
-                        <input asp-for="Configuracao.MargemSegurancaPadrao" type="number" step="0.01" class="form-control" />
-                    </div>
-                </div>
+            <div class="mb-3">
+                <label class="form-label text-muted">Margem de Segurança do Filamento (%)</label>
+                <input asp-for="Configuracao.MargemSegurancaPadrao" type="number" class="form-control" min="0" step="1" required />
+                <small class="text-muted">Desperdício padrão adicionado a cada impressão (ex: 20).</small>
             </div>
-
-            <div class="col-md-12 mb-4">
-                <div class="card shadow-sm border-secondary">
-                    <div class="card-header bg-dark text-white">🧮 Fórmula de Precificação</div>
-                    <div class="card-body">
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Variáveis Disponíveis</label>
-                            <div>
-                                <button type="button" class="btn btn-outline-primary btn-sm m-1" onclick="adicionarTag('[Filamento]')">[Filamento]</button>
-                                <button type="button" class="btn btn-outline-primary btn-sm m-1" onclick="adicionarTag('[TempoImpressao]')">[TempoImpressao]</button>
-                                <button type="button" class="btn btn-outline-primary btn-sm m-1" onclick="adicionarTag('[Energia]')">[Energia]</button>
-                                <button type="button" class="btn btn-outline-primary btn-sm m-1" onclick="adicionarTag('[MaoDeObra]')">[MaoDeObra]</button>
-                                <button type="button" class="btn btn-outline-primary btn-sm m-1" onclick="adicionarTag('[Acessorios]')">[Acessorios]</button>
-                            </div>
-                        </div>
-                        <textarea asp-for="Configuracao.FormulaDinamica" id="caixaFormula" class="form-control" rows="3"></textarea>
-                    </div>
-                </div>
+            
+            <div class="mb-3">
+                <label class="form-label text-muted">Fórmula de Precificação Dinâmica</label>
+                <textarea asp-for="Configuracao.FormulaDinamica" class="form-control" rows="2"></textarea>
             </div>
 
-            <div class="col-md-12 mb-4">
-                <div class="card shadow-sm border-secondary">
-                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                        <span>🛠️ Categorias de Mão de Obra</span>
-                        <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalMaoDeObra">+ Adicionar Categoria</button>
-                    </div>
-                    <div class="card-body">
-                        <table class="table table-sm">
-                            <thead>
-                                <tr>
-                                    <th>Nome</th>
-                                    <th>Valor Adicional (R$)</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @if (Model.CategoriasMaoDeObra != null)
-                                {
-                                    foreach (var cat in Model.CategoriasMaoDeObra)
-                                    {
-                                        <tr>
-                                            <td>@cat.Nome</td>
-                                            <td>R$ @cat.ValorAdicional.ToString("F2")</td>
-                                        </tr>
-                                    }
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-12 mb-4">
-                <div class="card shadow-sm border-secondary">
-                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                        <span>🛒 Canais de Venda</span>
-                        <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalCanalVenda">+ Adicionar Canal</button>
-                    </div>
-                    <div class="card-body">
-                        <table class="table table-sm">
-                            <thead>
-                                <tr>
-                                    <th>Nome do Canal</th>
-                                    <th>Taxa Fixa (R$)</th>
-                                    <th>Taxa Percentual (%)</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @if(Model.CanaisVenda != null)
-                                {
-                                    foreach (var canal in Model.CanaisVenda)
-                                    {
-                                        <tr>
-                                            <td>@canal.Nome</td>
-                                            <td>R$ @canal.TaxaFixa.ToString("F2")</td>
-                                            <td>@canal.TaxaPercentual.ToString("F2")%</td>
-                                        </tr>
-                                    }
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div> <button type="submit" class="btn btn-success btn-lg px-5">Salvar Configurações</button>
-        <a href="/orcamento" class="btn btn-secondary btn-lg px-4">Voltar</a>
-    </form>
-</div> <div class="modal fade" id="modalMaoDeObra" tabindex="-1">
-    <div class="modal-dialog">
-        <form method="post" asp-page-handler="SalvarCategoria">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Nova Categoria de Mão de Obra</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label>Nome (Ex: Difícil)</label>
-                        <input name="nome" class="form-control" required />
-                    </div>
-                    <div class="mb-3">
-                        <label>Valor Adicional (R$)</label>
-                        <input name="valor" type="number" step="0.01" class="form-control" required />
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-primary">Salvar</button>
-                </div>
-            </div>
+            <button type="submit" class="btn btn-primary w-100 fw-bold">Salvar Configurações</button>
         </form>
     </div>
 </div>
 
-<div class="modal fade" id="modalCanalVenda" tabindex="-1">
-    <div class="modal-dialog">
-        <form method="post" asp-page-handler="SalvarCanal">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Novo Canal de Venda</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <!-- Categorias de Mão de Obra -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Categorias de Mão de Obra</h5>
                 </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label>Nome (Ex: Mercado Livre Clássico)</label>
-                        <input name="nome" class="form-control" required />
-                    </div>
-                    <div class="row">
-                        <div class="col-6 mb-3">
-                            <label>Taxa Fixa (R$)</label>
-                            <input name="taxaFixa" type="number" step="0.01" value="0" class="form-control" required />
+                <div class="card-body">
+                    <form method="post" asp-page-handler="AdicionarCategoria" class="row g-2 align-items-end mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label small">Nome da Categoria</label>
+                            <input asp-for="NovaCategoria.Nome" type="text" class="form-control form-control-sm" placeholder="Ex: Pintura Simples" required />
                         </div>
-                        <div class="col-6 mb-3">
-                            <label>Taxa Percentual (%)</label>
-                            <input name="taxaPercentual" type="number" step="0.01" value="0" class="form-control" required />
+                        <div class="col-md-4">
+                            <label class="form-label small">Valor Extra (R$)</label>
+                            <input asp-for="NovaCategoria.ValorAdicional" type="number" class="form-control form-control-sm" step="0.01" min="0" placeholder="0.00" required />
                         </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-success btn-sm w-100">Add</button>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Valor (R$)</th>
+                                    <th class="text-center">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var cat in Model.CategoriasDisponiveis)
+                                {
+                                    <tr>
+                                        <td>@cat.Nome</td>
+                                        <td>R$ @cat.ValorAdicional.ToString("F2")</td>
+                                        <td class="text-center">
+                                            <div class="btn-group btn-group-sm">
+                                                <button type="button" class="btn btn-outline-primary" 
+                                                        onclick="abrirModalEdicaoMaoObra(@cat.Id, '@Html.Raw(cat.Nome)', '@cat.ValorAdicional.ToString(System.Globalization.CultureInfo.InvariantCulture)')">
+                                                    Editar
+                                                </button>
+                                                <form method="post" asp-page-handler="ExcluirCategoria" asp-route-id="@cat.Id" class="d-inline" onsubmit="return confirm('Tem certeza que deseja excluir esta mão de obra?');">
+                                                    <button type="submit" class="btn btn-outline-danger">Excluir</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                                @if(!Model.CategoriasDisponiveis.Any())
+                                {
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted">Nenhuma categoria cadastrada.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-primary">Salvar</button>
                 </div>
             </div>
-        </form>
+
+        </div>
+
+        <!-- Coluna Direita: Canais de Venda -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Canais de Venda / Marketplaces</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="AdicionarCanal" class="row g-2 align-items-end mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label small">Nome do Canal</label>
+                            <input asp-for="NovoCanal.Nome" type="text" class="form-control form-control-sm" placeholder="Ex: Mercado Livre" required />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Taxa Fixa (R$)</label>
+                            <input asp-for="NovoCanal.TaxaFixa" type="number" class="form-control form-control-sm" step="0.01" min="0" placeholder="0.00" required />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Taxa (%)</label>
+                            <input asp-for="NovoCanal.TaxaPercentual" type="number" class="form-control form-control-sm" step="0.01" min="0" placeholder="18.0" required />
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-success btn-sm w-100">Add</button>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Canal</th>
+                                    <th>Taxa Fixa</th>
+                                    <th>Taxa (%)</th>
+                                    <th class="text-center">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var canal in Model.CanaisDisponiveis)
+                                {
+                                    <tr>
+                                        <td class="fw-bold">@canal.Nome</td>
+                                        <td>R$ @canal.TaxaFixa.ToString("F2")</td>
+                                        <td>@canal.TaxaPercentual.ToString("F1")%</td>
+                                        <td class="text-center">
+                                            <div class="btn-group btn-group-sm">
+                                                <button type="button" class="btn btn-outline-primary" 
+                                                        onclick="abrirModalEdicaoCanal(@canal.Id, '@Html.Raw(canal.Nome)', '@canal.TaxaFixa.ToString(System.Globalization.CultureInfo.InvariantCulture)', '@canal.TaxaPercentual.ToString(System.Globalization.CultureInfo.InvariantCulture)')">
+                                                    Editar
+                                                </button>
+                                                <form method="post" asp-page-handler="ExcluirCanal" asp-route-id="@canal.Id" class="d-inline" onsubmit="return confirm('Tem certeza que deseja excluir este canal de venda?');">
+                                                    <button type="submit" class="btn btn-outline-danger">Excluir</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                                @if(!Model.CanaisDisponiveis.Any())
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted">Nenhum canal cadastrado.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
+</div>
+
+<!-- ================= MODAIS DE EDIÇÃO ================= -->
+
+<!-- Modal Mão de Obra -->
+<div class="modal fade" id="modalEditaMaoObra" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-secondary text-white">
+        <h5 class="modal-title">Editar Mão de Obra</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" asp-page-handler="EditarCategoria">
+          <div class="modal-body">
+              <input type="hidden" id="editMaoObraId" name="id" />
+              <div class="mb-3">
+                  <label class="form-label">Nome da Categoria</label>
+                  <input type="text" class="form-control" id="editMaoObraNome" name="nome" required />
+              </div>
+              <div class="mb-3">
+                  <label class="form-label">Valor Extra (R$)</label>
+                  <input type="number" class="form-control" id="editMaoObraValor" name="valorAdicional" step="0.01" min="0" required />
+              </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-success">Salvar Alterações</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Canal de Venda -->
+<div class="modal fade" id="modalEditaCanal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title">Editar Canal de Venda</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" asp-page-handler="EditarCanal">
+          <div class="modal-body">
+              <input type="hidden" id="editCanalId" name="id" />
+              <div class="mb-3">
+                  <label class="form-label">Nome do Canal</label>
+                  <input type="text" class="form-control" id="editCanalNome" name="nome" required />
+              </div>
+              <div class="row">
+                  <div class="col-6 mb-3">
+                      <label class="form-label">Taxa Fixa (R$)</label>
+                      <input type="number" class="form-control" id="editCanalTaxaFixa" name="taxaFixa" step="0.01" min="0" required />
+                  </div>
+                  <div class="col-6 mb-3">
+                      <label class="form-label">Taxa Percentual (%)</label>
+                      <input type="number" class="form-control" id="editCanalTaxaPerc" name="taxaPercentual" step="0.01" min="0" required />
+                  </div>
+              </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-success">Salvar Alterações</button>
+          </div>
+      </form>
+    </div>
+  </div>
 </div>
 
 @section Scripts {
     <script>
-        function adicionarTag(tag) {
-            let caixa = document.getElementById('caixaFormula');
-            caixa.value += tag;
-            caixa.focus();
+        // Função para preencher e abrir o modal de Mão de Obra
+        function abrirModalEdicaoMaoObra(id, nome, valor) {
+            document.getElementById('editMaoObraId').value = id;
+            document.getElementById('editMaoObraNome').value = nome;
+            document.getElementById('editMaoObraValor').value = valor;
+            
+            var modal = new bootstrap.Modal(document.getElementById('modalEditaMaoObra'));
+            modal.show();
+        }
+
+        // Função para preencher e abrir o modal de Canal de Venda
+        function abrirModalEdicaoCanal(id, nome, taxaFixa, taxaPerc) {
+            document.getElementById('editCanalId').value = id;
+            document.getElementById('editCanalNome').value = nome;
+            document.getElementById('editCanalTaxaFixa').value = taxaFixa;
+            document.getElementById('editCanalTaxaPerc').value = taxaPerc;
+            
+            var modal = new bootstrap.Modal(document.getElementById('modalEditaCanal'));
+            modal.show();
         }
     </script>
 }

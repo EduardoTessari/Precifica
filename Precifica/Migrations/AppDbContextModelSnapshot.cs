@@ -77,6 +77,42 @@ namespace Precifica.Migrations
                     b.ToTable("Configuracoes");
                 });
 
+            modelBuilder.Entity("Precifica.Data.ItemVenda", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("CustoEnergiaUnidade")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("CustoMaoDeObraUnidade")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("CustoMaterialUnidade")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("GramasUnidade")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("OrcamentoSalvoId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Quantidade")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("VendaId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrcamentoSalvoId");
+
+                    b.HasIndex("VendaId");
+
+                    b.ToTable("ItensVenda");
+                });
+
             modelBuilder.Entity("Precifica.Data.Maquina", b =>
                 {
                     b.Property<int>("Id")
@@ -104,6 +140,47 @@ namespace Precifica.Migrations
                     b.ToTable("Maquinas");
                 });
 
+            modelBuilder.Entity("Precifica.Data.OrcamentoAcessorio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("OrcamentoSalvoId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ProdutoId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Quantidade")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrcamentoSalvoId");
+
+                    b.ToTable("OrcamentoAcessorios");
+                });
+
+            modelBuilder.Entity("Precifica.Data.OrcamentoMaoDeObra", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CategoriaMaoDeObraId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("OrcamentoSalvoId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrcamentoSalvoId");
+
+                    b.ToTable("OrcamentoMaoDeObras");
+                });
+
             modelBuilder.Entity("Precifica.Data.OrcamentoSalvo", b =>
                 {
                     b.Property<int>("Id")
@@ -128,8 +205,23 @@ namespace Precifica.Migrations
                     b.Property<DateTime>("DataCriacao")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("FilamentoId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HorasImpressao")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MaquinaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MinutosImpressao")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("NomeProduto")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("QuantidadeGramas")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -167,6 +259,98 @@ namespace Precifica.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Produtos");
+                });
+
+            modelBuilder.Entity("Precifica.Data.Venda", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CanalVendaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DataVenda")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NomeCliente")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("ValorTotalCusto")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("ValorTotalReal")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("ValorTotalSugerido")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CanalVendaId");
+
+                    b.ToTable("Vendas");
+                });
+
+            modelBuilder.Entity("Precifica.Data.ItemVenda", b =>
+                {
+                    b.HasOne("Precifica.Data.OrcamentoSalvo", "OrcamentoSalvo")
+                        .WithMany()
+                        .HasForeignKey("OrcamentoSalvoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Precifica.Data.Venda", "Venda")
+                        .WithMany("Itens")
+                        .HasForeignKey("VendaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("OrcamentoSalvo");
+
+                    b.Navigation("Venda");
+                });
+
+            modelBuilder.Entity("Precifica.Data.OrcamentoAcessorio", b =>
+                {
+                    b.HasOne("Precifica.Data.OrcamentoSalvo", null)
+                        .WithMany("Acessorios")
+                        .HasForeignKey("OrcamentoSalvoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Precifica.Data.OrcamentoMaoDeObra", b =>
+                {
+                    b.HasOne("Precifica.Data.OrcamentoSalvo", null)
+                        .WithMany("MaoDeObras")
+                        .HasForeignKey("OrcamentoSalvoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Precifica.Data.Venda", b =>
+                {
+                    b.HasOne("Precifica.Data.CanalVenda", "CanalVenda")
+                        .WithMany()
+                        .HasForeignKey("CanalVendaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CanalVenda");
+                });
+
+            modelBuilder.Entity("Precifica.Data.OrcamentoSalvo", b =>
+                {
+                    b.Navigation("Acessorios");
+
+                    b.Navigation("MaoDeObras");
+                });
+
+            modelBuilder.Entity("Precifica.Data.Venda", b =>
+                {
+                    b.Navigation("Itens");
                 });
 #pragma warning restore 612, 618
         }

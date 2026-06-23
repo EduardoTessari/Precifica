@@ -1,0 +1,118 @@
+﻿@page "/estatisticas"
+@model Precifica.Pages.EstatisticasModel
+@{
+    ViewData["Title"] = "Estatísticas de Vendas";
+}
+
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📊 Estatísticas e Gestão</h2>
+        <a href="/vendas" class="btn btn-secondary fw-bold">⬅ Voltar para Vendas</a>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body bg-white rounded">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label text-muted small fw-bold">Data de Início</label>
+                    <input type="date" name="DataInicio" class="form-control" value="@Model.DataInicio?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-muted small fw-bold">Data de Fim</label>
+                    <input type="date" name="DataFim" class="form-control" value="@Model.DataFim?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">🔍 Atualizar Relatório</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card h-100 border-start border-4 border-primary shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small">💰 Faturamento Total</h6>
+                    <h3 class="fw-bold text-primary">R$ @Model.FaturamentoTotal.ToString("F2")</h3>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card h-100 border-start border-4 border-warning shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small">🧵 Filamento Consumido</h6>
+                    <h3 class="fw-bold text-warning">@Model.TotalFilamentoGrama.ToString("F1") g</h3>
+                    <small class="text-muted">Custo: R$ @Model.TotalFilamentoCusto.ToString("F2")</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card h-100 border-start border-4 border-danger shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small">⚡ Energia Elétrica</h6>
+                    <h3 class="fw-bold text-danger">R$ @Model.TotalEnergiaCusto.ToString("F2")</h3>
+                    <small class="text-muted">Gasto estimado no período</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card h-100 border-start border-4 border-success shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small">🛠️ Retorno Mão de Obra</h6>
+                    <h3 class="fw-bold text-success">R$ @Model.TotalLucroMaoObra.ToString("F2")</h3>
+                    <small class="text-muted">Seu lucro limpo de trabalho</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Listagem Completa do Período</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-center mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Data Venda</th>
+                            <th class="text-start">Cliente</th>
+                            <th>Canal</th>
+                            <th>Itens</th>
+                            <th class="text-success fw-bold">Valor Pago</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.VendasFiltradas != null && Model.VendasFiltradas.Any())
+                        {
+                            foreach (var venda in Model.VendasFiltradas)
+                            {
+                                int totalItens = venda.Itens.Sum(i => i.Quantidade);
+                                <tr>
+                                    <td>@venda.DataVenda.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="text-start fw-bold">@venda.NomeCliente</td>
+                                    <td><span class="badge bg-secondary">@venda.CanalVenda.Nome</span></td>
+                                    <td>@totalItens un.</td>
+                                    <td class="fw-bold text-success">R$ @venda.ValorTotalReal.ToString("F2")</td>
+                                    <td>
+                                        <a href="/DetalhesVenda?id=@venda.Id" class="btn btn-sm btn-outline-dark fw-bold">Ver Detalhes</a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="py-5 text-muted">Nenhuma venda realizada neste período.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,584 @@
+﻿@page
+@model Precifica.Pages.DetalhesOrcamentoModel
+
+@{ 
+    ViewData["Title"] = "Detalhes do Orçamento";
+}
+
+<div class="container mt-4 mb-5">
+    
+    <div class="row mb-4 bg-white p-3 rounded shadow-sm border">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <div>
+                <h4 class="mb-0 text-dark">Orçamento: @Model.Orcamento.NomeProduto</h4>
+                <small class="text-muted">Criado em: @Model.Orcamento.DataCriacao.ToString("dd/MM/yyyy HH:mm")</small>
+            </div>
+            
+            <button type="button" id="btnEditar" class="btn btn-primary btn-lg fw-bold" onclick="habilitarEdicao()">
+                ✏️ Editar Orçamento
+            </button>
+
+            <div id="botoesAcao" class="d-none">
+                <form method="post" asp-page-handler="Excluir" asp-route-id="@Model.Orcamento.Id" class="d-inline" onsubmit="return confirm('Tem certeza que deseja excluir? Isso não pode ser desfeito.');">
+                    <button type="submit" class="btn btn-outline-danger btn-lg me-2">🗑️ Excluir</button>
+                </form>
+                <button type="submit" form="formEdicao" class="btn btn-success btn-lg fw-bold">💾 Salvar Alterações</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="hidden" id="tarifaKwh" value="@Model.TarifaKwh.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+    <input type="hidden" id="margemSegurancaDb" value="@Model.MargemSeguranca.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+
+    <form method="post" asp-page-handler="Atualizar" class="card p-4 shadow-sm border-secondary" id="formEdicao" onkeydown="return event.key != 'Enter';">
+        <input type="hidden" asp-for="Orcamento.Id" />
+        
+        <div class="row mb-4">
+            <div class="col-12">
+                <label class="form-label fw-bold">Nome do Produto</label>
+                <input asp-for="Orcamento.NomeProduto" type="text" class="form-control form-control-lg" disabled />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 border-end pe-4">
+                <h5 class="text-primary mb-3">1. Material (Filamento)</h5>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Filamento Utilizado:</label>
+                    <select asp-for="Orcamento.FilamentoId" class="form-select" id="selectFilamento" disabled>
+                        <option value="" data-preco="0">Selecione...</option>
+                        @foreach(var f in Model.FilamentosDisponiveis)
+                        {
+                            <option value="@f.Id" 
+                                    data-preco="@f.ValorUnidade.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                                @f.Nome
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Quantidade (g):</label>
+                            <input asp-for="Orcamento.QuantidadeGramas" type="number" class="form-control" id="inputGramas" step="0.01" disabled />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Margem Seg. (@Model.MargemSeguranca%):</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control bg-light" id="inputSeguranca" readonly />
+                                <span class="input-group-text">g</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-success fw-bold">Custo material:</label>
+                    <div class="input-group">
+                        <span class="input-group-text">R$</span>
+                        <input type="text" class="form-control bg-light" id="inputCustoFilamento" readonly />
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 ps-4">
+                <h5 class="text-primary mb-3">2. Produção</h5>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Máquina Utilizada:</label>
+                    <select asp-for="Orcamento.MaquinaId" class="form-select" id="selectMaquina" disabled>
+                        <option value="" data-custohora="0" data-watts="0">Selecione a impressora...</option>
+                        @foreach(var m in Model.MaquinasDisponiveis)
+                        {
+                            <option value="@m.Id" 
+                                    data-custohora="@m.ManutencaoHora.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                    data-watts="@m.ConsumoWatts.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                                @m.Nome
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Horas:</label>
+                            <div class="input-group">
+                                <input asp-for="Orcamento.HorasImpressao" type="number" class="form-control" id="inputHoras" min="0" disabled />
+                                <span class="input-group-text">h</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Minutos:</label>
+                            <div class="input-group">
+                                <input asp-for="Orcamento.MinutosImpressao" type="number" class="form-control" id="inputMinutos" min="0" max="59" disabled />
+                                <span class="input-group-text">m</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-success fw-bold">Custo Máquina:</label>
+                            <div class="input-group">
+                                <span class="input-group-text">R$</span>
+                                <input type="text" class="form-control bg-light" id="inputCustoMaquina" readonly />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label text-success fw-bold">Custo Energia:</label>
+                            <div class="input-group">
+                                <span class="input-group-text">R$</span>
+                                <input type="text" class="form-control bg-light" id="inputCustoEnergia" readonly />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> 
+
+        <hr class="my-4" />
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="text-primary mb-0">3. Acessórios Extras</h5>
+                    <button type="button" id="btnAddAcessorio" class="btn btn-outline-primary btn-sm fw-bold" disabled>+ Adicionar Acessório</button>
+                </div>
+                
+                <div id="container-acessorios">
+                    @if (Model.Orcamento.Acessorios != null)
+                    {
+                        for (int i = 0; i < Model.Orcamento.Acessorios.Count; i++)
+                        {
+                            var item = Model.Orcamento.Acessorios[i];
+
+                            <div class="row mb-2 align-items-end linha-acessorio">
+                                <div class="col-md-4">
+                                    <label class="form-label text-muted small">Acessório</label>
+                                    <select name="AcessoriosSelecionados[@i].ProdutoId" class="form-select form-select-sm select-acessorio" required disabled>
+                                        <option value="" data-preco="0">Selecione...</option>
+                                        @foreach(var ac in Model.AcessoriosDisponiveis)
+                                        {
+                                            <option value="@ac.Id" 
+                                                    data-preco="@ac.ValorUnidade.ToString(System.Globalization.CultureInfo.InvariantCulture)" 
+                                                    selected="@(ac.Id == item.ProdutoId ? "selected" : null)">
+                                                @ac.Nome
+                                            </option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label text-muted small">Quantidade</label>
+                                    <input name="AcessoriosSelecionados[@i].Quantidade" value="@item.Quantidade.ToString(System.Globalization.CultureInfo.InvariantCulture)" type="number" class="form-control form-control-sm qtd-acessorio" min="1" step="0.01" required disabled />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label text-muted small">Total (R$)</label>
+                                    <input type="text" class="form-control form-control-sm bg-light total-linha" value="0.00" readonly />
+                                </div>
+                                <div class="col-md-2">
+                                    <button type="button" class="btn btn-outline-danger btn-sm w-100 btnRemover" disabled>Remover</button>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div class="row mt-3 justify-content-end">
+                    <div class="col-md-4">
+                        <label class="form-label text-success fw-bold">Custo Total Acessórios:</label>
+                        <div class="input-group">
+                            <span class="input-group-text">R$</span>
+                            <input type="text" class="form-control bg-light" id="inputCustoAcessorios" readonly />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="text-primary mb-0">4. Custo Mão de Obra</h5>
+                    <button type="button" id="btnAddMaoObra" class="btn btn-outline-primary btn-sm fw-bold" disabled>+ Adicionar Mão de Obra</button>
+                </div>
+                
+                <div id="container-mao-obra">
+                    @if (Model.Orcamento.MaoDeObras != null)
+                    {
+                        for (int i = 0; i < Model.Orcamento.MaoDeObras.Count; i++)
+                        {
+                            var moBanco = Model.Orcamento.MaoDeObras[i];
+
+                            <div class="row mb-2 align-items-end linha-mao-obra">
+                                <div class="col-md-10">
+                                    <label class="form-label text-muted small">Categoria</label>
+                                    <select name="MaoDeObraSelecionadas[@i].CategoriaId" class="form-select form-select-sm select-mao-obra" required disabled>
+                                        <option value="" data-valor="0">Selecione a Categoria...</option>
+                                        @foreach(var mo in Model.CategoriasMaoDeObra)
+                                        {
+                                            <option value="@mo.Id" 
+                                                    data-valor="@mo.ValorAdicional.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                                    selected="@(mo.Id == moBanco.CategoriaMaoDeObraId ? "selected" : null)">
+                                                @mo.Nome (+ R$ @mo.ValorAdicional.ToString("F2"))
+                                            </option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <button type="button" class="btn btn-outline-danger btn-sm w-100 btnRemover" disabled>Remover</button>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div class="row mt-3 justify-content-end">
+                    <div class="col-md-4">
+                        <label class="form-label text-success fw-bold">Custo Total Mão de Obra:</label>
+                        <div class="input-group">
+                            <span class="input-group-text">R$</span>
+                            <input type="text" class="form-control bg-light" id="inputCustoMaoObra" readonly />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+
+        <div class="row mb-4">
+            <div class="col-12 bg-light p-4 rounded border">
+                <h5 class="text-primary mb-3">5. Estratégia de Precificação</h5>
+                
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <div class="btn-group w-100 shadow-sm" role="group">
+                            <input type="radio" class="btn-check modo-calculo" name="modoCalculo" id="modoMargem" value="margem" autocomplete="off" checked disabled>
+                            <label class="btn btn-outline-primary fw-bold" for="modoMargem">Cenário: Definir por Meta de Lucro (%)</label>
+
+                            <input type="radio" class="btn-check modo-calculo" name="modoCalculo" id="modoPreco" value="preco" autocomplete="off" disabled>
+                            <label class="btn btn-outline-primary fw-bold" for="modoPreco">Cenário: Definir por Preço Fixo (R$)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row align-items-end mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted">Custo de Produção (R$)</label>
+                        <input type="text" class="form-control fw-bold border-0 bg-white" id="inputCustoBase" readonly value="0.00" />
+                    </div>
+                    
+                    <div class="col-md-8" id="containerMargem">
+                        <label class="form-label fw-bold text-primary mb-1">Qual a sua meta de lucro? (%)</label>
+                        <div class="input-group input-group-lg">
+                            <input type="number" class="form-control border-primary border-2" id="inputMargemLucro" placeholder="Ex: 50" min="0" step="1" value="50" disabled />
+                            <span class="input-group-text bg-primary text-white border-primary">%</span>
+                        </div>
+                        <small class="text-muted">A tabela mostrará por quanto você deve vender para bater essa meta.</small>
+                    </div>
+
+                    <div class="col-md-8 d-none" id="containerPreco">
+                        <label class="form-label fw-bold text-success mb-1">Preço de Venda Fixo (R$)</label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-success text-white border-success">R$</span>
+                            <input type="number" class="form-control border-success border-2 fw-bold text-success" id="inputValorVenda" placeholder="Ex: 80.00" step="0.01" disabled />
+                        </div>
+                        <small class="text-muted">A tabela mostrará quanto sobra de lucro em cada canal de venda com esse preço.</small>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover text-center align-middle bg-white">
+                        <thead class="table-dark" id="cabecalhoTabela"></thead>
+                        <tbody id="tabelaMarketplaces"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // 1. Opções Dinâmicas geradas pelo Backend
+        const opcoesAcessorios = `
+            <option value="" data-preco="0">Selecione...</option>
+            @if(Model.AcessoriosDisponiveis != null)
+            {
+                foreach(var ac in Model.AcessoriosDisponiveis)
+                {
+                    <option value="@ac.Id" data-preco="@ac.ValorUnidade.ToString(System.Globalization.CultureInfo.InvariantCulture)">@ac.Nome</option>
+                }
+            }
+        `;
+
+        const opcoesMaoObra = `
+            <option value="" data-valor="0">Selecione a Categoria...</option>
+            @if(Model.CategoriasMaoDeObra != null)
+            {
+                foreach(var mo in Model.CategoriasMaoDeObra)
+                {
+                    <option value="@mo.Id" data-valor="@mo.ValorAdicional.ToString(System.Globalization.CultureInfo.InvariantCulture)">@mo.Nome (+ R$ @mo.ValorAdicional.ToString("F2"))</option>
+                }
+            }
+        `;
+
+        const canaisDoBanco = [
+            @if (Model.CanaisDisponiveis != null)
+            {
+                foreach (var c in Model.CanaisDisponiveis)
+                {
+                    <text>
+                    { 
+                        nome: "@Html.Raw(c.Nome)", 
+                        taxaFixa: @c.TaxaFixa.ToString(System.Globalization.CultureInfo.InvariantCulture), 
+                        taxaPercentual: @c.TaxaPercentual.ToString(System.Globalization.CultureInfo.InvariantCulture) 
+                    },
+                    </text>
+                }
+            }
+        ];
+
+        let indiceAcessorio = @(Model.Orcamento.Acessorios?.Count ?? 0);
+        let indiceMaoObra = @(Model.Orcamento.MaoDeObras?.Count ?? 0);
+
+        function habilitarEdicao() {
+            // Remove o disabled de todos os inputs, selects e botões do form
+            document.querySelectorAll('#formEdicao input, #formEdicao select, #formEdicao button').forEach(el => el.removeAttribute('disabled'));
+            
+            // Troca os botões do cabeçalho
+            document.getElementById('btnEditar').classList.add('d-none');
+            document.getElementById('botoesAcao').classList.remove('d-none');
+        }
+
+        // --- O RESTO DO SEU JS DE CÁLCULO CONTINUA EXATAMENTE IGUAL ---
+        function calcularTudo() {
+            const margemDb = parseFloat(document.getElementById('margemSegurancaDb').value) || 0;
+
+            const selectFilamento = document.getElementById('selectFilamento');
+            const qtdGramas = parseFloat(document.getElementById('inputGramas').value) || 0;
+            const precoGrama = parseFloat(selectFilamento.options[selectFilamento.selectedIndex]?.getAttribute('data-preco')) || 0;
+
+            const seguranca = qtdGramas * (margemDb / 100);
+            const custoFilamento = (qtdGramas + seguranca) * precoGrama;
+
+            document.getElementById('inputSeguranca').value = seguranca.toFixed(2);
+            document.getElementById('inputCustoFilamento').value = custoFilamento.toFixed(2);
+
+            const selectMaquina = document.getElementById('selectMaquina');
+            const horas = parseFloat(document.getElementById('inputHoras').value) || 0;
+            const minutos = parseFloat(document.getElementById('inputMinutos').value) || 0;
+            const tempoHoras = horas + (minutos / 60.0);
+
+            const custoHoraM = parseFloat(selectMaquina.options[selectMaquina.selectedIndex]?.getAttribute('data-custohora')) || 0;
+            const watts = parseFloat(selectMaquina.options[selectMaquina.selectedIndex]?.getAttribute('data-watts')) || 0;
+            const tarifa = parseFloat(document.getElementById('tarifaKwh').value) || 0;
+
+            const custoMaquina = tempoHoras * custoHoraM;
+            const custoEnergia = ((watts * tempoHoras) / 1000.0) * tarifa;
+
+            document.getElementById('inputCustoMaquina').value = custoMaquina.toFixed(2);
+            document.getElementById('inputCustoEnergia').value = custoEnergia.toFixed(2);
+
+            let totalAcessorios = 0;
+            document.querySelectorAll('.linha-acessorio').forEach(linha => {
+                const selAcc = linha.querySelector('.select-acessorio');
+                const qtyAcc = linha.querySelector('.qtd-acessorio');
+                const totAcc = linha.querySelector('.total-linha');
+
+                const prcAcc = parseFloat(selAcc.options[selAcc.selectedIndex]?.getAttribute('data-preco')) || 0;
+                const qAcc = parseFloat(qtyAcc.value) || 0;
+                const tAcc = prcAcc * qAcc;
+
+                totAcc.value = tAcc.toFixed(2);
+                totalAcessorios += tAcc;
+            });
+            document.getElementById('inputCustoAcessorios').value = totalAcessorios.toFixed(2);
+
+            let totalMaoObra = 0;
+            document.querySelectorAll('.linha-mao-obra').forEach(linha => {
+                const selMo = linha.querySelector('.select-mao-obra');
+                const vlrMo = parseFloat(selMo.options[selMo.selectedIndex]?.getAttribute('data-valor')) || 0;
+                totalMaoObra += vlrMo;
+            });
+            document.getElementById('inputCustoMaoObra').value = totalMaoObra.toFixed(2);
+
+            const custoProducaoTotal = custoFilamento + custoMaquina + custoEnergia + totalAcessorios + totalMaoObra;
+            document.getElementById('inputCustoBase').value = custoProducaoTotal.toFixed(2);
+
+            renderizarTabelaDinamica(custoProducaoTotal);
+        }
+
+        function renderizarTabelaDinamica(custo) {
+            const modo = document.querySelector('input[name="modoCalculo"]:checked').value;
+            const canais = canaisDoBanco;
+
+            let htmlCabecalho = '';
+            let htmlCorpo = '';
+
+            if (canais.length === 0) {
+                document.getElementById('cabecalhoTabela').innerHTML = '';
+                document.getElementById('tabelaMarketplaces').innerHTML = '<tr><td colspan="5" class="text-muted p-4">Nenhum canal de venda cadastrado. Adicione nas Configurações.</td></tr>';
+                return;
+            }
+
+            if (modo === 'margem') {
+                const margemAlvo = parseFloat(document.getElementById('inputMargemLucro').value) || 0;
+                const lucroReaisMeta = custo * (margemAlvo / 100);
+
+                htmlCabecalho = `
+                    <tr>
+                        <th>Canal de Venda</th>
+                        <th>Taxas do Canal</th>
+                        <th class="bg-primary text-white">Preço de Venda Sugerido</th>
+                        <th class="text-success">Lucro Líquido (R$)</th>
+                    </tr>
+                `;
+
+                canais.forEach(canal => {
+                    let precoSugerido = 0;
+                    if (custo > 0) {
+                        precoSugerido = (custo * (1 + (margemAlvo / 100)) + canal.taxaFixa) / (1 - (canal.taxaPercentual / 100));
+                    }
+                    const valorTaxa = (precoSugerido * (canal.taxaPercentual / 100)) + canal.taxaFixa;
+                    let descTaxa = canal.taxaPercentual > 0 ? `${canal.taxaPercentual}%` : '';
+                    if (canal.taxaFixa > 0) descTaxa += ` + R$ ${canal.taxaFixa.toFixed(2)}`;
+                    if (descTaxa === '') descTaxa = 'Sem taxas';
+
+                    htmlCorpo += `
+                        <tr>
+                            <td class="fw-bold text-start">${canal.nome}</td>
+                            <td class="text-danger small">${descTaxa} (-R$ ${valorTaxa.toFixed(2)})</td>
+                            <td class="fw-bold fs-5 text-primary bg-light">R$ ${precoSugerido.toFixed(2)}</td>
+                            <td class="fw-bold text-success">R$ ${lucroReaisMeta.toFixed(2)}</td>
+                        </tr>
+                    `;
+                });
+            } 
+            else if (modo === 'preco') {
+                const vendaFixa = parseFloat(document.getElementById('inputValorVenda').value) || 0;
+
+                htmlCabecalho = `
+                    <tr>
+                        <th>Canal de Venda</th>
+                        <th>Taxas Aplicadas</th>
+                        <th>Você Recebe</th>
+                        <th>Lucro Real</th>
+                        <th>Margem Real</th>
+                    </tr>
+                `;
+
+                canais.forEach(canal => {
+                    const valorTaxa = (vendaFixa * (canal.taxaPercentual / 100)) + canal.taxaFixa;
+                    const valorReceber = vendaFixa - valorTaxa;
+                    const lucroLiquido = valorReceber - custo;
+                    const margemReal = custo > 0 ? (lucroLiquido / custo) * 100 : 0;
+                    const corLucro = lucroLiquido >= 0 ? 'text-success' : 'text-danger';
+
+                    let descTaxa = canal.taxaPercentual > 0 ? `${canal.taxaPercentual}%` : '';
+                    if (canal.taxaFixa > 0) descTaxa += ` + R$ ${canal.taxaFixa.toFixed(2)}`;
+                    if (descTaxa === '') descTaxa = 'Isento';
+
+                    htmlCorpo += `
+                        <tr>
+                            <td class="fw-bold text-start">${canal.nome}</td>
+                            <td class="text-danger small">${descTaxa} (-R$ ${valorTaxa.toFixed(2)})</td>
+                            <td class="fw-bold text-secondary">R$ ${valorReceber.toFixed(2)}</td>
+                            <td class="${corLucro} fw-bold">R$ ${lucroLiquido.toFixed(2)}</td>
+                            <td class="${corLucro} fw-bold">${margemReal.toFixed(1)}%</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            document.getElementById('cabecalhoTabela').innerHTML = htmlCabecalho;
+            document.getElementById('tabelaMarketplaces').innerHTML = htmlCorpo;
+        }
+
+        document.querySelectorAll('.modo-calculo').forEach(radio => {
+            radio.addEventListener('change', function() {
+                if (this.value === 'margem') {
+                    document.getElementById('containerMargem').classList.remove('d-none');
+                    document.getElementById('containerPreco').classList.add('d-none');
+                } else {
+                    document.getElementById('containerMargem').classList.add('d-none');
+                    document.getElementById('containerPreco').classList.remove('d-none');
+                }
+                calcularTudo();
+            });
+        });
+
+        document.getElementById('formEdicao').addEventListener('input', function(e) {
+            if(e.target && !e.target.classList.contains('btnRemover') && !e.target.classList.contains('modo-calculo')) {
+                calcularTudo();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', calcularTudo);
+
+        document.getElementById('btnAddAcessorio').addEventListener('click', function () {
+            const novaLinha = document.createElement('div');
+            novaLinha.classList.add('row', 'mb-2', 'align-items-end', 'linha-acessorio');
+            
+            novaLinha.innerHTML = `
+                <div class="col-md-4">
+                    <label class="form-label text-muted small">Acessório</label>
+                    <select name="AcessoriosSelecionados[${indiceAcessorio}].ProdutoId" class="form-select form-select-sm select-acessorio" required>
+                        ${opcoesAcessorios}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-muted small">Quantidade</label>
+                    <input name="AcessoriosSelecionados[${indiceAcessorio}].Quantidade" type="number" class="form-control form-control-sm qtd-acessorio" placeholder="Ex: 2" min="1" step="0.01" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-muted small">Total (R$)</label>
+                    <input type="text" class="form-control form-control-sm bg-light total-linha" value="0.00" readonly />
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-outline-danger btn-sm w-100 btnRemover">Remover</button>
+                </div>
+            `;
+
+            document.getElementById('container-acessorios').appendChild(novaLinha);
+            indiceAcessorio++;
+            calcularTudo(); 
+        });
+
+        document.getElementById('btnAddMaoObra').addEventListener('click', function () {
+            const novaLinha = document.createElement('div');
+            novaLinha.classList.add('row', 'mb-2', 'align-items-end', 'linha-mao-obra');
+            
+            novaLinha.innerHTML = `
+                <div class="col-md-10">
+                    <label class="form-label text-muted small">Categoria</label>
+                    <select name="MaoDeObraSelecionadas[${indiceMaoObra}].CategoriaId" class="form-select form-select-sm select-mao-obra" required>
+                        ${opcoesMaoObra}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-outline-danger btn-sm w-100 btnRemover">Remover</button>
+                </div>
+            `;
+
+            document.getElementById('container-mao-obra').appendChild(novaLinha);
+            indiceMaoObra++;
+            calcularTudo(); 
+        });
+
+        document.addEventListener('click', function (e) {
+            if (e.target && e.target.classList.contains('btnRemover')) {
+                e.target.closest('.row').remove();
+                calcularTudo();
+            }
+        });
+    </script>
+}

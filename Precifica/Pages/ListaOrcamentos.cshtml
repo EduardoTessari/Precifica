@@ -23,6 +23,7 @@
                             <th>Acessórios</th>
                             <th>Mão de Obra</th>
                             <th class="text-success bg-dark">Custo Total</th>
+                            <th class="text-center bg-dark">Ações</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -38,13 +39,19 @@
                                     <td class="text-muted">R$ @orc.CustoAcessorios.ToString("F2")</td>
                                     <td class="text-muted">R$ @orc.CustoMaoDeObra.ToString("F2")</td>
                                     <td class="fw-bold text-success fs-6">R$ @orc.CustoTotalBase.ToString("F2")</td>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="/DetalhesOrcamento?id=@orc.Id" class="btn btn-outline-primary fw-bold">Detalhes</a>
+                                            <a href="/Vendas?orcamentoId=@orc.Id" class="btn btn-success fw-bold">💰 Vendido</a>
+                                        </div>
+                                    </td>
                                 </tr>
                             }
                         }
                         else
                         {
                             <tr>
-                                <td colspan="7" class="py-5 text-muted">
+                                <td colspan="8" class="py-5 text-muted">
                                     Nenhum orçamento salvo ainda. Vá em "Novo Orçamento" para começar!
                                 </td>
                             </tr>
