@@ -2,6 +2,11 @@
 @model Precifica.Pages.EstatisticasModel
 @{
     ViewData["Title"] = "Estatísticas de Vendas";
+
+    // A MÁGICA ACONTECE AQUI: Calculamos o lucro usando os dados que já vieram do banco
+    decimal gastoTotal = Model.TotalFilamentoCusto + Model.TotalEnergiaCusto + Model.TotalLucroMaoObra;
+    decimal lucroLiquido = Model.FaturamentoTotal - gastoTotal;
+    decimal percLucro = Model.FaturamentoTotal > 0 ? (lucroLiquido / Model.FaturamentoTotal) * 100 : 0;
 }
 
 <div class="container mt-4 mb-5">
@@ -28,42 +33,65 @@
         </div>
     </div>
 
+    <h5 class="text-dark mb-3 border-bottom pb-2">Resultados do Período</h5>
     <div class="row mb-4">
-        <div class="col-md-3 mb-3">
-            <div class="card h-100 border-start border-4 border-primary shadow-sm">
-                <div class="card-body">
-                    <h6 class="text-muted text-uppercase small">💰 Faturamento Total</h6>
-                    <h3 class="fw-bold text-primary">R$ @Model.FaturamentoTotal.ToString("F2")</h3>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-start border-4 border-primary shadow-sm bg-primary bg-opacity-10">
+                <div class="card-body text-center">
+                    <h6 class="text-primary text-uppercase small fw-bold">💰 Receita Bruta (Total Pago)</h6>
+                    <h3 class="fw-bold text-primary mb-0">R$ @Model.FaturamentoTotal.ToString("F2")</h3>
                 </div>
             </div>
         </div>
         
-        <div class="col-md-3 mb-3">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-start border-4 border-danger shadow-sm bg-danger bg-opacity-10">
+                <div class="card-body text-center">
+                    <h6 class="text-danger text-uppercase small fw-bold">📉 Gasto Total de Produção</h6>
+                    <h3 class="fw-bold text-danger mb-0">R$ @gastoTotal.ToString("F2")</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-start border-4 border-success shadow-sm bg-success bg-opacity-10">
+                <div class="card-body text-center">
+                    <h6 class="text-success text-uppercase small fw-bold">📈 Lucro Líquido Real</h6>
+                    <h3 class="fw-bold text-success mb-0">R$ @lucroLiquido.ToString("F2")</h3>
+                    <small class="text-success fw-bold">Margem Final: @percLucro.ToString("F1")%</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h6 class="text-muted mb-3">Detalhamento dos Gastos de Produção</h6>
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
             <div class="card h-100 border-start border-4 border-warning shadow-sm">
                 <div class="card-body">
                     <h6 class="text-muted text-uppercase small">🧵 Filamento Consumido</h6>
-                    <h3 class="fw-bold text-warning">@Model.TotalFilamentoGrama.ToString("F1") g</h3>
+                    <h4 class="fw-bold text-warning mb-0">@Model.TotalFilamentoGrama.ToString("F1") g</h4>
                     <small class="text-muted">Custo: R$ @Model.TotalFilamentoCusto.ToString("F2")</small>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-3 mb-3">
-            <div class="card h-100 border-start border-4 border-danger shadow-sm">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-start border-4 border-secondary shadow-sm">
                 <div class="card-body">
                     <h6 class="text-muted text-uppercase small">⚡ Energia Elétrica</h6>
-                    <h3 class="fw-bold text-danger">R$ @Model.TotalEnergiaCusto.ToString("F2")</h3>
-                    <small class="text-muted">Gasto estimado no período</small>
+                    <h4 class="fw-bold text-secondary mb-0">R$ @Model.TotalEnergiaCusto.ToString("F2")</h4>
+                    <small class="text-muted">Gasto estimado da impressora</small>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-3 mb-3">
-            <div class="card h-100 border-start border-4 border-success shadow-sm">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 border-start border-4 border-info shadow-sm">
                 <div class="card-body">
-                    <h6 class="text-muted text-uppercase small">🛠️ Retorno Mão de Obra</h6>
-                    <h3 class="fw-bold text-success">R$ @Model.TotalLucroMaoObra.ToString("F2")</h3>
-                    <small class="text-muted">Seu lucro limpo de trabalho</small>
+                    <h6 class="text-muted text-uppercase small">🛠️ Mão de Obra Paga</h6>
+                    <h4 class="fw-bold text-info mb-0">R$ @Model.TotalLucroMaoObra.ToString("F2")</h4>
+                    <small class="text-muted">Valor embutido da sua hora</small>
                 </div>
             </div>
         </div>

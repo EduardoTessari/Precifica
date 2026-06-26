@@ -4,46 +4,96 @@
     ViewData["Title"] = "Dashboard Precifica";
 }
 
-<div class="container mt-5">
-    <div class="text-center mb-5">
-        <h1 class="display-5 fw-bold text-primary">Precifica <small class="text-muted fs-5">ERP</small></h1>
-        <p class="lead">Gestão e precificação para impressões 3D</p>
+<style>
+    /* Pequenos toques de CSS para deixar o visual premium */
+    .hover-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-radius: 16px;
+    }
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.1) !important;
+    }
+    .icon-box {
+        width: 64px;
+        height: 64px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        font-size: 2rem;
+        margin-bottom: 1.2rem;
+    }
+    .btn-custom {
+        border-radius: 8px;
+        padding: 0.7rem 1rem;
+        transition: all 0.2s;
+    }
+    .btn-custom:hover {
+        transform: scale(1.02);
+    }
+</style>
+
+<div class="container py-5">
+    
+    <!-- Cabeçalho Moderno -->
+    <div class="row mb-5 align-items-center">
+        <div class="col-lg-8 mx-auto text-center">
+            <div class="d-inline-flex align-items-center justify-content-center p-3 bg-primary bg-opacity-10 rounded-circle mb-3">
+                <i class="bi bi-box text-primary fs-1"></i>
+            </div>
+            <h1 class="display-5 fw-bolder text-dark mb-2">Precifica <span class="text-primary">ERP</span></h1>
+            <p class="lead text-muted">A sua central de gestão e precificação para impressão 3D</p>
+        </div>
     </div>
 
+    <!-- Grid de Funcionalidades -->
     <div class="row g-4 justify-content-center">
         
+        <!-- Bloco de Cadastros -->
         <div class="col-md-4">
-            <div class="card h-100 shadow-sm border-0 bg-light">
-                <div class="card-body">
-                    <h5 class="card-title text-secondary mb-3"><i class="bi bi-gear-wide-connected"></i> Cadastros</h5>
-                    <div class="d-grid gap-2">
-                        <a href="/produtos" class="btn btn-outline-secondary"><i class="bi bi-box-seam"></i> Produtos</a>
-                        <a href="/maquinas" class="btn btn-outline-secondary"><i class="bi bi-printer"></i> Máquinas</a>
-                        <a href="/configuracoes" class="btn btn-outline-secondary"><i class="bi bi-sliders"></i> Configurações</a>
+            <div class="card h-100 shadow-sm border-0 bg-white hover-card">
+                <div class="card-body p-4 text-center">
+                    <div class="icon-box bg-secondary bg-opacity-10 text-secondary">
+                        <i class="bi bi-gear-wide-connected"></i>
+                    </div>
+                    <h4 class="card-title fw-bold text-dark mb-4">Cadastros</h4>
+                    <div class="d-grid gap-3">
+                        <a href="/produtos" class="btn btn-light btn-custom text-start border"><i class="bi bi-box-seam me-2 text-secondary"></i> Produtos</a>
+                        <a href="/maquinas" class="btn btn-light btn-custom text-start border"><i class="bi bi-printer me-2 text-secondary"></i> Máquinas</a>
+                        <a href="/configuracoes" class="btn btn-light btn-custom text-start border"><i class="bi bi-sliders me-2 text-secondary"></i> Configurações</a>
                     </div>
                 </div>
             </div>
         </div>
 
+        <!-- Bloco de Produção -->
         <div class="col-md-4">
-            <div class="card h-100 shadow-sm border-0 bg-light">
-                <div class="card-body">
-                    <h5 class="card-title text-primary mb-3"><i class="bi bi-calculator"></i> Produção</h5>
-                    <div class="d-grid gap-2">
-                        <a href="/orcamento" class="btn btn-primary fw-bold"><i class="bi bi-plus-circle"></i> Nova Cotação</a>
-                        <a href="/lista-orcamentos" class="btn btn-outline-primary"><i class="bi bi-list-check"></i> Histórico de Cotações</a>
+            <div class="card h-100 shadow-sm border-0 bg-white hover-card">
+                <div class="card-body p-4 text-center">
+                    <div class="icon-box bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-calculator"></i>
+                    </div>
+                    <h4 class="card-title fw-bold text-dark mb-4">Produção</h4>
+                    <div class="d-grid gap-3">
+                        <a href="/orcamento" class="btn btn-primary btn-custom fw-bold shadow-sm"><i class="bi bi-plus-circle me-2"></i> Nova Cotação</a>
+                        <a href="/lista-orcamentos" class="btn btn-outline-primary btn-custom text-start"><i class="bi bi-list-check me-2"></i> Histórico de Cotações</a>
                     </div>
                 </div>
             </div>
         </div>
 
+        <!-- Bloco Comercial -->
         <div class="col-md-4">
-            <div class="card h-100 shadow-sm border-0 bg-light">
-                <div class="card-body">
-                    <h5 class="card-title text-success mb-3"><i class="bi bi-cart4"></i> Vendas</h5>
-                    <div class="d-grid gap-2">
-                        <a href="/Vendas" class="btn btn-success fw-bold"><i class="bi bi-cash-coin"></i> Registrar Venda</a>
-                        <a href="/estatisticas" class="btn btn-outline-success"><i class="bi bi-graph-up-arrow"></i> Estatísticas</a>
+            <div class="card h-100 shadow-sm border-0 bg-white hover-card">
+                <div class="card-body p-4 text-center">
+                    <div class="icon-box bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-cart4"></i>
+                    </div>
+                    <h4 class="card-title fw-bold text-dark mb-4">Vendas</h4>
+                    <div class="d-grid gap-3">
+                        <a href="/Vendas" class="btn btn-success btn-custom fw-bold shadow-sm"><i class="bi bi-cash-coin me-2"></i> Registrar Venda</a>
+                        <a href="/estatisticas" class="btn btn-outline-success btn-custom text-start"><i class="bi bi-graph-up-arrow me-2"></i> Estatísticas e Gestão</a>
                     </div>
                 </div>
             </div>

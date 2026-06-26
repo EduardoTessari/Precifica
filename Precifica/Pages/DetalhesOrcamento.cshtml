@@ -255,15 +255,15 @@
 
         <div class="row mb-4">
             <div class="col-12 bg-light p-4 rounded border">
-                <h5 class="text-primary mb-3">5. Estratégia de Precificação</h5>
+                <h5 class="text-primary mb-4">5. Estratégia de Precificação e Resumo</h5>
                 
-                <div class="row mb-3">
+                <div class="row mb-4">
                     <div class="col-12">
                         <div class="btn-group w-100 shadow-sm" role="group">
-                            <input type="radio" class="btn-check modo-calculo" name="modoCalculo" id="modoMargem" value="margem" autocomplete="off" checked disabled>
+                            <input type="radio" class="btn-check modo-calculo" name="modoCalculo" id="modoMargem" value="margem" autocomplete="off" checked>
                             <label class="btn btn-outline-primary fw-bold" for="modoMargem">Cenário: Definir por Meta de Lucro (%)</label>
 
-                            <input type="radio" class="btn-check modo-calculo" name="modoCalculo" id="modoPreco" value="preco" autocomplete="off" disabled>
+                            <input type="radio" class="btn-check modo-calculo" name="modoCalculo" id="modoPreco" value="preco" autocomplete="off">
                             <label class="btn btn-outline-primary fw-bold" for="modoPreco">Cenário: Definir por Preço Fixo (R$)</label>
                         </div>
                     </div>
@@ -278,7 +278,7 @@
                     <div class="col-md-8" id="containerMargem">
                         <label class="form-label fw-bold text-primary mb-1">Qual a sua meta de lucro? (%)</label>
                         <div class="input-group input-group-lg">
-                            <input type="number" class="form-control border-primary border-2" id="inputMargemLucro" placeholder="Ex: 50" min="0" step="1" value="50" disabled />
+                            <input type="number" class="form-control border-primary border-2" id="inputMargemLucro" placeholder="Ex: 50" min="0" step="1" value="50" />
                             <span class="input-group-text bg-primary text-white border-primary">%</span>
                         </div>
                         <small class="text-muted">A tabela mostrará por quanto você deve vender para bater essa meta.</small>
@@ -288,7 +288,7 @@
                         <label class="form-label fw-bold text-success mb-1">Preço de Venda Fixo (R$)</label>
                         <div class="input-group input-group-lg">
                             <span class="input-group-text bg-success text-white border-success">R$</span>
-                            <input type="number" class="form-control border-success border-2 fw-bold text-success" id="inputValorVenda" placeholder="Ex: 80.00" step="0.01" disabled />
+                            <input type="number" class="form-control border-success border-2 fw-bold text-success" id="inputValorVenda" placeholder="Ex: 80.00" step="0.01" />
                         </div>
                         <small class="text-muted">A tabela mostrará quanto sobra de lucro em cada canal de venda com esse preço.</small>
                     </div>
