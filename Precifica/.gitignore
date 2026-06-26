@@ -1,0 +1,39 @@
+# ==========================================
+# Pastas de compilação do .NET / C#
+# ==========================================
+[Bb]in/
+[Oo]bj/
+
+# ==========================================
+# Arquivos do Banco de Dados SQLite (MUITO IMPORTANTE)
+# ==========================================
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# ==========================================
+# Arquivos de usuário e cache do Visual Studio
+# ==========================================
+.vs/
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+
+# ==========================================
+# Arquivos de Publicação (Opcional, mas recomendado)
+# ==========================================
+*.Publish.xml
+*.pubxml.user
+
+# ==========================================
+# Arquivos de Sistema Operacional (Windows/Mac)
+# ==========================================
+Thumbs.db
+.DS_Store
+
+# ==========================================
+# Configurações de Desenvolvimento Local
+# ==========================================
+appsettings.Development.json
